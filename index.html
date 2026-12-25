@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chartless: learn the way, lose the map</title>
+
+  <!-- Leaflet draws the maps. It is a free, open-source library. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- The app is one page with six "screens". script.js shows one at a time. -->
+
+  <!-- 1. HOME: the treasure map and the list of places -->
+  <main id="screen-home" class="screen">
+    <header class="hero">
+      <h1>Chartless</h1>
+      <p>Follow the captain once. Then find your own way.</p>
+    </header>
+
+    <p id="file-warning" class="notice" hidden>
+      You opened this file by double-clicking it, so the map won't load properly.
+      In VS Code, right-click index.html and choose "Open with Live Server".
+    </p>
+
+    <div id="home-map" class="map"></div>
+
+    <button id="new-voyage" class="button primary">Chart a new course</button>
+
+    <h2>Your places</h2>
+    <p id="no-places">No places yet. Chart a course, or try the example trip on the next screen.</p>
+    <ul id="place-list" class="place-list"></ul>
+
+    <p class="small">Routes and scores are saved only in this browser.</p>
+  </main>
+
+  <!-- 2. PLAN: choose where to go -->
+  <main id="screen-plan" class="screen" hidden>
+    <button class="button link" data-go="home">Back to your places</button>
+    <h1>Chart a new course</h1>
+
+    <label class="field">Name this place
+      <input id="plan-name" type="text" maxlength="40" placeholder="Grandma's house">
+    </label>
+
+    <label class="field">How are you travelling?
+      <select id="plan-mode">
+        <option value="car">Driving</option>
+        <option value="bike">Cycling</option>
+        <option value="foot">Walking</option>
+      </select>
+    </label>
+
+    <label class="check">
+      <input id="plan-simulate" type="checkbox">
+      Simulate this trip (no GPS, nobody moves)
+    </label>
+    <button id="plan-example" class="button link" hidden>Use the example trip</button>
+
+    <p id="plan-hint" class="hint"></p>
+    <div id="plan-map" class="map tall"></div>
+    <p id="plan-error" class="notice" role="alert" hidden></p>
+    <button id="plan-next" class="button primary">Continue</button>
+    <p class="small">
+      Your start and destination are sent to the FOSSGIS routing server to get directions.
+    </p>
+  </main>
+
+  <!-- 3. PLACE: one saved place, its turns and its past runs -->
+  <main id="screen-place" class="screen" hidden>
+    <button class="button link" data-go="home">Back to your places</button>
+    <h1 id="place-name"></h1>
+    <p id="place-status"></p>
+
+    <h2>Next run</h2>
+    <div id="run-choices" class="choices"></div>
+    <button id="place-start" class="button primary">Get ready</button>
+
+    <h2>Your landmarks</h2>
+    <p>What do you remember at each turn? The captain will use your words on turn-only runs.</p>
+    <ol id="landmark-list" class="landmarks"></ol>
+
+    <h2>Ship's log</h2>
+    <p id="no-runs">No runs yet.</p>
+    <ul id="run-list" class="place-list"></ul>
+
+    <button id="place-delete" class="button link danger">Delete this place</button>
+  </main>
+
+  <!-- 4. READY: safety check before a run -->
+  <main id="screen-ready" class="screen" hidden>
+    <button id="ready-back" class="button link">Back</button>
+    <h1 id="ready-title"></h1>
+    <p id="ready-text"></p>
+
+    <ul id="ready-safety" class="safety">
+      <li>Put the phone in a mount, or hand it to a passenger.</li>
+      <li>Start before you move. End the run after you park.</li>
+      <li>Follow road signs and traffic laws, even if the captain says otherwise.</li>
+      <li>Time never counts toward your score.</li>
+    </ul>
+
+    <label class="check" id="listen-row">
+      <input id="ready-listen" type="checkbox" checked>
+      <span>Listen for "Blackbeard". Your browser may send the microphone audio to its maker's servers to turn it into text.</span>
+    </label>
+
+    <div id="sim-options" hidden>
+      <label class="field">Simulated traveller
+        <select id="sim-driver">
+          <option value="perfect">Remembers every turn</option>
+          <option value="mistake">Misses one turn, then comes back</option>
+        </select>
+      </label>
+      <label class="field">Simulation speed
+        <select id="sim-speed">
+          <option value="1">Real speed</option>
+          <option value="5" selected>5 times faster</option>
+          <option value="15">15 times faster</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="ready-error" class="notice" role="alert" hidden></p>
+    <button id="ready-start" class="button primary">Start the run</button>
+    <button id="ready-record" class="button" hidden>Record my route without directions</button>
+  </main>
+
+  <!-- 5. RUN: black screen for real trips, map for simulated ones -->
+  <main id="screen-run" class="screen run" hidden>
+    <p id="run-sim-label" class="sim-label" hidden>SIMULATED TRIP</p>
+    <h1 id="run-title">Eyes on the road</h1>
+    <p id="run-message"></p>
+    <div id="run-map" class="map tall" hidden></div>
+    <p id="run-caption" class="caption" aria-live="polite"></p>
+    <div class="run-buttons">
+      <button id="run-help" class="button dark">Passenger: ask for help</button>
+      <button id="run-end" class="button dark">I've parked, end the run</button>
+    </div>
+  </main>
+
+  <!-- 6. RESULT: score, breakdown and replay -->
+  <main id="screen-result" class="screen" hidden>
+    <p id="result-sim-label" class="sim-label" hidden>SIMULATED TRIP</p>
+    <h1 id="result-title"></h1>
+    <div id="result-score-box">
+      <p class="score"><span id="result-score">0</span><span class="out-of"> / 100</span></p>
+      <p id="result-rank" class="rank"></p>
+    </div>
+    <p id="result-debrief"></p>
+
+    <div id="result-map" class="map tall"></div>
+    <p class="legend">
+      <span class="key learned"></span> Learned route
+      <span class="key yours"></span> This run
+    </p>
+    <button id="result-replay" class="button">Replay this run</button>
+
+    <table id="result-table">
+      <thead><tr><th>Part</th><th>Points</th><th>Why</th></tr></thead>
+      <tbody id="result-parts"></tbody>
+    </table>
+
+    <button id="result-done" class="button primary">Done</button>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>

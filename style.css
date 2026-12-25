@@ -1,0 +1,173 @@
+/* ---------- Colours: change these to restyle the whole app ---------- */
+:root {
+  --paper: #ead9b0;      /* old map */
+  --paper-light: #f6ecd2;
+  --ink: #2b2118;
+  --ink-soft: #5d4a36;
+  --sea: #1f4e5a;
+  --red: #a3271c;        /* the X on the map */
+  --line: #b59c68;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.5 Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Layout ---------- */
+.screen {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+h1 { font-size: 2rem; line-height: 1.15; margin: 12px 0; overflow-wrap: anywhere; }
+h2 { font-size: 1.25rem; margin: 32px 0 8px; }
+.hero h1 { font-size: 3rem; margin-bottom: 0; }
+.hero p { margin: 4px 0 20px; color: var(--ink-soft); }
+.small { font-size: 0.85rem; color: var(--ink-soft); }
+.hint { font-weight: bold; margin: 16px 0 8px; }
+
+.notice {
+  padding: 12px;
+  border: 2px solid var(--red);
+  background: var(--paper-light);
+}
+
+/* ---------- Buttons and form fields ---------- */
+.button {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.button.primary {
+  width: 100%;
+  margin-top: 16px;
+  background: var(--sea);
+  border-color: var(--sea);
+  color: #fff;
+  font-weight: bold;
+}
+.button.link {
+  padding: 0;
+  border: 0;
+  color: var(--sea);
+  text-decoration: underline;
+}
+.button.danger { color: var(--red); margin-top: 24px; }
+.button:disabled { opacity: 0.55; cursor: wait; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+.field { display: block; margin: 14px 0; font-weight: bold; }
+.field input, .field select, .landmarks input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 4px;
+  background: var(--paper-light);
+  color: var(--ink);
+  font: inherit;
+}
+
+.check, .choice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.check input, .choice input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
+.choice { border-bottom: 1px solid var(--line); }
+.choice small { display: block; color: var(--ink-soft); }
+
+/* ---------- Maps ---------- */
+.map {
+  height: 260px;
+  border: 3px double var(--ink-soft);
+  background: var(--paper-light);
+  z-index: 0;
+}
+.map.tall { height: 340px; }
+/* A light sepia tint makes the street map look like an old chart */
+.leaflet-tile-pane { filter: sepia(0.45); }
+
+.pin {
+  color: var(--red);
+  font: bold 30px/30px Georgia, serif;
+  text-align: center;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+.pin.start { color: var(--sea); }
+
+.legend { font-size: 0.9rem; }
+.key { display: inline-block; width: 24px; height: 5px; margin: 0 4px 3px 0; }
+.key.learned { background: var(--sea); }
+.key.yours { background: var(--red); margin-left: 14px; }
+
+/* ---------- Lists ---------- */
+.place-list { list-style: none; margin: 0; padding: 0; }
+.place-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.place-list strong { overflow-wrap: anywhere; }
+.place-list small { display: block; color: var(--ink-soft); }
+.landmarks li, .safety li { margin-bottom: 12px; }
+
+/* ---------- Run screen: plain black with large text ---------- */
+body.running { background: #000; }
+.run {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: #f2e6c9;
+}
+.run h1 { font-size: 3rem; margin-top: 24px; }
+.run p { font-size: 1.25rem; }
+.run .caption { flex: 1; color: #c9b98f; }
+.run-buttons { display: grid; gap: 12px; }
+.button.dark { min-height: 64px; border-color: #7d7154; color: #f2e6c9; }
+
+.sim-label {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 10px;
+  background: var(--red);
+  color: #fff;
+  font-size: 1rem !important;
+  font-weight: bold;
+}
+
+/* ---------- Result ---------- */
+.score { margin: 0; font-size: 5rem; line-height: 1; font-weight: bold; font-variant-numeric: tabular-nums; }
+.out-of { font-size: 1.5rem; font-weight: normal; }
+.rank { margin: 4px 0 16px; font-size: 1.4rem; color: var(--red); font-weight: bold; }
+
+table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+th, td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+td:nth-child(2) { white-space: nowrap; }
